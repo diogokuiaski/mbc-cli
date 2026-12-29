@@ -1,2 +1,97 @@
-# mbc-cli
-CLI tool for mbc
+# `mbc-cli`
+
+**A small Rust command-line client for Mercado Bitcoin market data.**
+
+Fetch ticker information, inspect an order book, review recent trades, or run
+a simple RSI-based analysis from your terminal.
+
+> **Note:** This project provides market data and educational analysis only. It
+> does not place orders and is not financial advice.
+
+## Features
+
+- Fetch ticker, order book, and recent trade data for a coin.
+- Print API responses as readable JSON.
+- Sample ticker prices and summarize basic RSI signals.
+- Configure the API endpoint and request timeout with environment variables.
+
+## Quick start
+
+You will need a recent stable [Rust toolchain](https://www.rust-lang.org/tools/install)
+with Cargo.
+
+```sh
+git clone https://github.com/diogokuiaski/mbc-cli.git
+cd mbc-cli
+cargo build --release
+```
+
+Run the CLI with Cargo:
+
+```sh
+cargo run --release -- --help
+cargo run --release -- ticker BTC
+```
+
+Or run the compiled binary directly:
+
+```sh
+./target/release/mbc-cli ticker BTC
+```
+
+## Commands
+
+| Command | Description |
+| --- | --- |
+| `ticker <COIN>` | Fetch the latest ticker for a coin, such as `BTC` or `ETH`. |
+| `order-book <COIN>` | Fetch the current order book. |
+| `trades <COIN>` | Fetch recent trades. |
+| `analyze <COIN> [--ticks <COUNT>]` | Sample ticker prices and summarize RSI signals. |
+
+Examples:
+
+```sh
+cargo run --release -- ticker ETH
+cargo run --release -- order-book BTC
+cargo run --release -- trades BTC
+cargo run --release -- analyze BTC --ticks 10
+```
+
+`analyze` defaults to 5 samples and waits half a second between samples. It
+uses the project's default RSI settings and prints a summary of buy, sell, and
+hold signals. It does not execute trades.
+
+## Configuration
+
+The CLI reads these environment variables:
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `MBC_BASE_URL` | `https://www.mercadobitcoin.com.br/api` | Base URL for API requests. |
+| `MBC_TIMEOUT` | `30` | Request timeout in seconds. |
+| `MBC_API_KEY` | Unset | Reserved configuration value; it is not currently sent with API requests. |
+
+For example, set a longer timeout for one command:
+
+```sh
+MBC_TIMEOUT=60 cargo run --release -- ticker BTC
+```
+
+The application also loads a local `.env` file if present. Do not commit
+personal environment files or credentials.
+
+## Development
+
+```sh
+cargo fmt
+cargo check
+cargo test
+```
+
+The main modules are `src/api` (HTTP client, endpoints, and response models),
+`src/config.rs` (environment-backed settings), and `src/strategy` (RSI signal
+analysis).
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
