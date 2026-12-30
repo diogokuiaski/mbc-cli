@@ -1,15 +1,15 @@
-use clap::{Parser, Subcommand};
 use anyhow::Result;
+use clap::{Parser, Subcommand};
 use tracing::info;
 
 mod api;
-mod error;
 mod config;
+mod error;
 mod strategy;
 
 use api::client::MercadoBitcoinClient;
 use config::Config;
-use strategy::{TradingStrategy, StrategyParams, Signal};
+use strategy::{Signal, StrategyParams, TradingStrategy};
 
 #[derive(Parser)]
 #[command(name = "mbc-cli")]
@@ -23,27 +23,27 @@ struct Cli {
 enum Commands {
     /// Get ticker information for a cryptocurrency
     Ticker {
-        /// Cryptocurrency code (e.g., BTC, ETH, LTC)
-        #[arg(value_name = "COIN")]
-        coin: String,
+        /// Market symbol (e.g., BTC-BRL, ETH-BRL)
+        #[arg(value_name = "SYMBOL")]
+        symbol: String,
     },
     /// Get order book for a cryptocurrency
     OrderBook {
-        /// Cryptocurrency code (e.g., BTC, ETH, LTC)
-        #[arg(value_name = "COIN")]
-        coin: String,
+        /// Market symbol (e.g., BTC-BRL, ETH-BRL)
+        #[arg(value_name = "SYMBOL")]
+        symbol: String,
     },
     /// Get recent trades for a cryptocurrency
     Trades {
-        /// Cryptocurrency code (e.g., BTC, ETH, LTC)
-        #[arg(value_name = "COIN")]
-        coin: String,
+        /// Market symbol (e.g., BTC-BRL, ETH-BRL)
+        #[arg(value_name = "SYMBOL")]
+        symbol: String,
     },
     /// Analyze cryptocurrency using trading strategy
     Analyze {
-        /// Cryptocurrency code (e.g., BTC, ETH, LTC)
-        #[arg(value_name = "COIN")]
-        coin: String,
+        /// Market symbol (e.g., BTC-BRL, ETH-BRL)
+        #[arg(value_name = "SYMBOL")]
+        symbol: String,
         /// Number of ticks to analyze
         #[arg(short, long, default_value = "5")]
         ticks: u32,
@@ -64,24 +64,24 @@ async fn main() -> Result<()> {
     let cli = Cli::parse();
 
     match cli.command {
-        Commands::Ticker { coin } => {
-            info!("Fetching ticker for {}", coin);
-            let ticker = client.get_ticker(&coin).await?;
+        Commands::Ticker { symbol } => {
+            info!("Fetching ticker for {}", symbol);
+            let ticker = client.get_ticker(&symbol).await?;
             println!("{}", serde_json::to_string_pretty(&ticker)?);
         }
-        Commands::OrderBook { coin } => {
-            info!("Fetching order book for {}", coin);
-            let orderbook = client.get_orderbook(&coin).await?;
+        Commands::OrderBook { symbol } => {
+            info!("Fetching order book for {}", symbol);
+            let orderbook = client.get_orderbook(&symbol).await?;
             println!("{}", serde_json::to_string_pretty(&orderbook)?);
         }
-        Commands::Trades { coin } => {
-            info!("Fetching trades for {}", coin);
-            let trades = client.get_trades(&coin).await?;
+        Commands::Trades { symbol } => {
+            info!("Fetching trades for {}", symbol);
+            let trades = client.get_trades(&symbol, None).await?;
             println!("{}", serde_json::to_string_pretty(&trades)?);
         }
-        Commands::Analyze { coin, ticks } => {
-            info!("Analyzing {} with trading strategy", coin);
-            analyze_with_strategy(&client, &coin, ticks).await?;
+        Commands::Analyze { symbol, ticks } => {
+            info!("Analyzing {} with trading strategy", symbol);
+            analyze_with_strategy(&client, &symbol, ticks).await?;
         }
     }
 
@@ -90,26 +90,26 @@ async fn main() -> Result<()> {
 
 async fn analyze_with_strategy(
     client: &MercadoBitcoinClient,
-    coin: &str,
+    symbol: &str,
     num_ticks: u32,
 ) -> Result<()> {
     let mut strategy = TradingStrategy::new(StrategyParams::default());
     let mut signals = Vec::new();
 
-    println!("\n📊 Analyzing {} with trading strategy...\n", coin);
+    println!("\n📊 Analyzing {} with trading strategy...\n", symbol);
     println!("Fetching {} ticks for analysis...", num_ticks);
 
     for i in 0..num_ticks {
-        let ticker = client.get_ticker(coin).await?;
-        let price = ticker.ticker.last.parse::<f64>().unwrap_or(0.0);
-        
+        let ticker = client.get_ticker(symbol).await?;
+        let price = ticker.last.parse::<f64>().unwrap_or(0.0);
+
         let signal = strategy.analyze(price);
         signals.push(signal);
 
         let rsi = strategy.get_rsi();
 
         println!(
-            "  Tick {}: Price: R$ {:.2} | RSI: {:.2} | Signal: {:?}",
+            "  Tick {}: Price: {:.2} | RSI: {:.2} | Signal: {:?}",
             i + 1,
             price,
             rsi,
@@ -117,7 +117,7 @@ async fn analyze_with_strategy(
         );
 
         if i < num_ticks - 1 {
-            tokio::time::sleep(tokio::time::Duration::from_millis(500)).await;
+            tokio::time::sleep(tokio::time::Duration::from_secs(1)).await;
         }
     }
 

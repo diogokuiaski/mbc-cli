@@ -10,7 +10,7 @@ pub struct Config {
 impl Config {
     pub fn from_env() -> Self {
         let base_url = std::env::var("MBC_BASE_URL")
-            .unwrap_or_else(|_| "https://www.mercadobitcoin.com.br/api".to_string());
+            .unwrap_or_else(|_| "https://api.mercadobitcoin.net/api/v4".to_string());
 
         let timeout_seconds = std::env::var("MBC_TIMEOUT")
             .unwrap_or_else(|_| "30".to_string())
