@@ -69,7 +69,16 @@ The CLI reads these environment variables:
 | --- | --- | --- |
 | `MBC_BASE_URL` | `https://api.mercadobitcoin.net/api/v4` | Base URL for API requests. |
 | `MBC_TIMEOUT` | `30` | Request timeout in seconds. |
-| `MBC_API_KEY` | Unset | Reserved configuration value; it is not currently sent with API requests. |
+| `MBC_API_KEY` | Unset | API key ID (`client_id`) for OAuth2 authentication. |
+| `MBC_API_SECRET` | Unset | API key secret (`client_secret`) for OAuth2 authentication. |
+
+The market-data endpoints are public and work without credentials. To
+authenticate requests, set both `MBC_API_KEY` and `MBC_API_SECRET`. The CLI
+exchanges them at `/oauth2/token` using the `client_credentials` grant and
+`global` scope, then sends the returned access token as a Bearer token. Tokens
+are cached until shortly before they expire. Generate an API key ID and secret
+in your [Mercado Bitcoin account](https://central.ajuda.mercadobitcoin.com.br/servicedesk/customer/portal/22/article/667811896);
+never commit your `.env` file.
 
 For example, set a longer timeout for one command:
 
