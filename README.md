@@ -3,7 +3,7 @@
 **A small Rust command-line client for Mercado Bitcoin market data.**
 
 Fetch ticker information, inspect an order book, review recent trades, or run
-a simple RSI-based analysis from your terminal.
+a simple RSI-based analysis for a Mercado Bitcoin market pair from your terminal.
 
 > **Note:** This project provides market data and educational analysis only. It
 > does not place orders and is not financial advice.
@@ -30,34 +30,34 @@ Run the CLI with Cargo:
 
 ```sh
 cargo run --release -- --help
-cargo run --release -- ticker BTC
+cargo run --release -- ticker BTC-BRL
 ```
 
 Or run the compiled binary directly:
 
 ```sh
-./target/release/mbc-cli ticker BTC
+./target/release/mbc-cli ticker BTC-BRL
 ```
 
 ## Commands
 
 | Command | Description |
 | --- | --- |
-| `ticker <COIN>` | Fetch the latest ticker for a coin, such as `BTC` or `ETH`. |
-| `order-book <COIN>` | Fetch the current order book. |
-| `trades <COIN>` | Fetch recent trades. |
-| `analyze <COIN> [--ticks <COUNT>]` | Sample ticker prices and summarize RSI signals. |
+| `ticker <SYMBOL>` | Fetch the latest ticker for a market pair, such as `BTC-BRL` or `ETH-BRL`. |
+| `order-book <SYMBOL>` | Fetch the current order book. |
+| `trades <SYMBOL>` | Fetch recent trades. |
+| `analyze <SYMBOL> [--ticks <COUNT>]` | Sample ticker prices and summarize RSI signals. |
 
 Examples:
 
 ```sh
-cargo run --release -- ticker ETH
-cargo run --release -- order-book BTC
-cargo run --release -- trades BTC
-cargo run --release -- analyze BTC --ticks 10
+cargo run --release -- ticker ETH-BRL
+cargo run --release -- order-book BTC-BRL
+cargo run --release -- trades BTC-BRL
+cargo run --release -- analyze BTC-BRL --ticks 10
 ```
 
-`analyze` defaults to 5 samples and waits half a second between samples. It
+`analyze` defaults to 5 samples and waits one second between samples. It
 uses the project's default RSI settings and prints a summary of buy, sell, and
 hold signals. It does not execute trades.
 
@@ -67,14 +67,14 @@ The CLI reads these environment variables:
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `MBC_BASE_URL` | `https://www.mercadobitcoin.com.br/api` | Base URL for API requests. |
+| `MBC_BASE_URL` | `https://api.mercadobitcoin.net/api/v4` | Base URL for API requests. |
 | `MBC_TIMEOUT` | `30` | Request timeout in seconds. |
 | `MBC_API_KEY` | Unset | Reserved configuration value; it is not currently sent with API requests. |
 
 For example, set a longer timeout for one command:
 
 ```sh
-MBC_TIMEOUT=60 cargo run --release -- ticker BTC
+MBC_TIMEOUT=60 cargo run --release -- ticker BTC-BRL
 ```
 
 The application also loads a local `.env` file if present. Do not commit

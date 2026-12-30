@@ -1,8 +1,9 @@
 use serde::{Deserialize, Serialize};
 
-/// Modelo para dados de ticker
+/// Modelo para resposta de ticker
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Ticker {
+pub struct TickerResponse {
+    pub pair: String,
     pub high: String,
     pub low: String,
     pub vol: String,
@@ -13,16 +14,10 @@ pub struct Ticker {
     pub date: u64,
 }
 
-/// Modelo para resposta de ticker
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct TickerResponse {
-    pub ticker: Ticker,
-}
-
 /// Modelo para informações de ordebook
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct OrderBook {
-    pub timestamp: String,
+    pub timestamp: f64,
     pub bids: Vec<[String; 2]>,
     pub asks: Vec<[String; 2]>,
 }
@@ -30,18 +25,12 @@ pub struct OrderBook {
 /// Modelo para transações
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Trade {
-    pub tid: String,
+    pub tid: u64,
     pub date: u64,
-    pub time: String,
-    pub type_str: String,
+    #[serde(rename = "type")]
+    pub trade_type: String,
     pub price: String,
     pub amount: String,
-}
-
-/// Modelo para resposta de transações
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct TradesResponse {
-    pub trades: Vec<Trade>,
 }
 
 /// Modelo genérico de erro da API
